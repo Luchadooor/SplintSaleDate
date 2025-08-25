@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Investment Portfolio Analyzer</title>
-    <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiSW52ZXN0bWVudCBQb3J0Zm9saW8gQW5hbHl6ZXIiLCJzaG9ydF9uYW1lIjoiUG9ydGZvbGlvQW5hbHl6ZXIiLCJzdGFydF91cmwiOiIvIiwiZGlzcGxheSI6InN0YW5kYWxvbmUiLCJpY29ucyI6W3sic3JjIjoiZGF0YTppbWFnZS9zdmcreG1sO2Jhc2U2NCxQSE4yWnlCNGJXeHVjejBpYUhSMGNEb3ZMM2QzZHk1M015NXZjbWN2TWpBd01DOXpkbWNpSUhkcFpIUm9QU0k0TURJZ0lHaGxhV2RvZEQwaU9EQXlJajQ4Y0dGMGFDQmtQU0pOT0RBd0lEUXdNREEwTURBZ05EQXdRakEwTURBZ01qQWdNU0EwTVRrd05EQWdSREkxT1NBeE5pQTJRek16TmlBeE5pQTBNREFnUVRRNE5UWnNMUzQxUVRJek9FeDNMVEp1TFRrd01DOHlJSGc2TkJNelV6VkJPV3N3VTJRMFMxbDBaRGt1VkRjUE56UTJMUzQ0VlVFM01qZ3VOVFZwTFRrNE1DOXhaall1TURJMUlDQXlOUzQ1Wlc0MExUazROakZyZEdaZmtRbFpUUXVOZDBnTVNONFFUVm5WVGRPUkdwMVFTZGFMUzQ1VkZWM01pM01UYzFSRzh3VkhJeFEyaHFjaUV4T21Gc2VBNUtPUzR3SzJBM1RWZHRZVzVoTnladU5UUmlPWGRZZW10RWFESXFXVUpTVEZVelNuSkZRVTQ1UVRGMUlpOCtQQzl6ZG1jKyIsInNpemVzIjoiODJ4ODIiLCJ0eXBlIjoiaW1hZ2Uvc3ZnK3htbCJ9XSwiaWQiOiJpbnZlc3RtZW50LXBvcnRmb2xpby1hbmFseXplciJ9">
+    <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiSW52ZXN0bWVudCBQb3J0Zm9saW8gQW5hbHl6ZXIiLCJzaG9ydF9uYW1lIjoiUG9ydGZvbGlvQW5hbHl6ZXIiLCJzdGFydF91cmwiOiIvIiwiZGlzcGxheSI6InN0YW5kYWxvbmUiLCJpY29ucyI6W3sic3JjIjoiZGF0YTppbWFnZS9zdmcreG1sO2Jhc2U2NCxQSE4yWnlCNGJXeHVjejBpYUhSMGNEb3ZMM2QzZHk1M015NXZjbWN2TWpBd01DOXpkbWNpSUhkcFpIUm9QU0k0TURJZ0lHaGxhV2RvZEQwaU9EQXlJajQ4Y0dGMGFDQmtQU0pOT0RBd0lEUXdNREEwTURBZ05EQXdRakEwTURBZ01qQWdNU0EwTVRrd05EQWdSREkxT1NBeE5pQTJRek16TmlBeE5pQTBNREFnUVRRNE5UWnNMUzQxUVRJek9FeDNMVEp1TFRrd01DOHlJSGc2TkJNelV6VkJPV3N3VTJRMFMxbDBaRGt1VkRjUE56UTJMUzQ0VlVFM01qZ3VOVFZwTFRrNE1DOXhaall1TURJMUlDQXlOUzQ1Wlc0MExUazROakZyZEdaZmtRbFpUUXVOZDBnTVNONFFUVm5WVGRPUkdwMVFTZGFMUzQ1VkZWM01pM01UYzFSRzh3VkhJeFEyaHFjaUV4T21Gc2VBNUtPUzR3SzJBM1RWZHRZVzVoTnladU5UUmlPWGRZZW10RWFISXFXVUpTVEZVelNuSkZRVTQ1UVRGMUlpOCtQQzl6ZG1jKyIsInNpemVzIjoiODJ4ODIiLCJ0eXBlIjoiaW1hZ2Uvc3ZnK3htbCJ9XSwiaWQiOiJpbnZlc3RtZW50LXBvcnRmb2xpby1hbmFseXplciJ9">
     <style>
         * {
             box-sizing: border-box;
@@ -201,6 +201,17 @@
             margin: 1rem 0;
         }
 
+        .debug {
+            background-color: #f0f0f0;
+            padding: 1rem;
+            border-radius: 5px;
+            margin: 1rem 0;
+            font-family: monospace;
+            font-size: 0.8rem;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
         .stats {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -296,6 +307,8 @@
         <div id="loading" class="loading" style="display: none;">
             Processing your data... ⏳
         </div>
+
+        <div id="debug" class="debug" style="display: none;"></div>
     </div>
 
     <script>
@@ -308,6 +321,33 @@
             setTimeout(() => {
                 statusDiv.innerHTML = '';
             }, 5000);
+        }
+
+        function showDebug(message) {
+            const debugDiv = document.getElementById('debug');
+            debugDiv.style.display = 'block';
+            debugDiv.innerHTML += message + '\n';
+            console.log(message);
+        }
+
+        // Function to remove BOM (Byte Order Mark) from text
+        function removeBOM(text) {
+            if (text.charCodeAt(0) === 0xFEFF || text.charCodeAt(0) === 0xBFBB || 
+                (text.charCodeAt(0) === 0xEF && text.charCodeAt(1) === 0xBB && text.charCodeAt(2) === 0xBF)) {
+                return text.slice(1);
+            }
+            // Also handle the invisible BOM character
+            return text.replace(/^\uFEFF/, '');
+        }
+
+        // Function to normalize line endings
+        function normalizeLineEndings(text) {
+            return text.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+        }
+
+        // Function to clean header names
+        function cleanHeader(header) {
+            return header.trim().replace(/[^\x20-\x7E]/g, ''); // Remove non-printable characters
         }
 
         function processFile() {
@@ -328,6 +368,12 @@
             document.getElementById('tableContainer').style.display = 'none';
             document.getElementById('controls').style.display = 'none';
             document.getElementById('stats').style.display = 'none';
+            document.getElementById('debug').style.display = 'none';
+            document.getElementById('debug').innerHTML = '';
+
+            showDebug('File processing started...');
+            showDebug(`File name: ${file.name}`);
+            showDebug(`File size: ${file.size} bytes`);
 
             const reader = new FileReader();
             reader.onload = function(e) {
@@ -335,56 +381,136 @@
                     parseCSV(e.target.result);
                 } catch (error) {
                     showMessage('Error processing file: ' + error.message, 'error');
+                    showDebug('Error: ' + error.message);
+                    showDebug('Stack: ' + error.stack);
                     document.getElementById('loading').style.display = 'none';
                 }
             };
-            reader.readAsText(file);
+            reader.readAsText(file, 'UTF-8');
         }
 
         function parseCSV(csvText) {
-            const lines = csvText.trim().split('\n');
-            const headers = lines[0].split(';').map(h => h.trim());
+            showDebug('Starting CSV parsing...');
             
-            // Find required column indices
-            const releaseeDateIndex = headers.indexOf('Release Date');
-            const minHorizonIndex = headers.indexOf('Minimum Investment Horizon');
-            const maxHorizonIndex = headers.indexOf('Maximum Investment Horizon');
-
-            if (releaseeDateIndex === -1 || minHorizonIndex === -1 || maxHorizonIndex === -1) {
-                throw new Error('Required columns not found. Please ensure your CSV has "Release Date", "Minimum Investment Horizon", and "Maximum Investment Horizon" columns.');
+            // Remove BOM and normalize line endings
+            csvText = removeBOM(csvText);
+            csvText = normalizeLineEndings(csvText);
+            
+            showDebug(`Text length after cleanup: ${csvText.length}`);
+            
+            const lines = csvText.trim().split('\n');
+            showDebug(`Total lines: ${lines.length}`);
+            
+            if (lines.length < 2) {
+                throw new Error('CSV file must contain at least a header row and one data row.');
+            }
+            
+            const headerLine = lines[0].trim();
+            showDebug(`Raw header line: "${headerLine}"`);
+            
+            const headers = headerLine.split(';').map(h => {
+                const cleaned = h.trim().replace(/"/g, '');
+                showDebug(`Header: "${h}" -> "${cleaned}"`);
+                return cleaned;
+            });
+            
+            showDebug(`Parsed headers (${headers.length}): ${JSON.stringify(headers)}`);
+            
+            // Find required column indices with flexible matching
+            const requiredColumns = {
+                'Release Date': null,
+                'Minimum Investment Horizon': null,
+                'Maximum Investment Horizon': null
+            };
+            
+            for (let i = 0; i < headers.length; i++) {
+                const header = headers[i];
+                if (header === 'Release Date' || header.includes('Release Date')) {
+                    requiredColumns['Release Date'] = i;
+                }
+                if (header === 'Minimum Investment Horizon' || header.includes('Minimum Investment Horizon')) {
+                    requiredColumns['Minimum Investment Horizon'] = i;
+                }
+                if (header === 'Maximum Investment Horizon' || header.includes('Maximum Investment Horizon')) {
+                    requiredColumns['Maximum Investment Horizon'] = i;
+                }
             }
 
+            showDebug(`Required column indices: ${JSON.stringify(requiredColumns)}`);
+
+            // Check if all required columns were found
+            for (const [colName, colIndex] of Object.entries(requiredColumns)) {
+                if (colIndex === null) {
+                    showDebug(`Missing column: "${colName}"`);
+                    showDebug(`Available headers: ${headers.join(', ')}`);
+                    throw new Error(`Required column "${colName}" not found. Available columns: ${headers.join(', ')}`);
+                }
+            }
+
+            const releaseeDateIndex = requiredColumns['Release Date'];
+            const minHorizonIndex = requiredColumns['Minimum Investment Horizon'];
+            const maxHorizonIndex = requiredColumns['Maximum Investment Horizon'];
+
             currentData = [];
+            let processedRows = 0;
+            let skippedRows = 0;
             
             for (let i = 1; i < lines.length; i++) {
                 const line = lines[i].trim();
-                if (line === '' || line.startsWith(';;;')) continue; // Skip empty lines and error lines
+                if (line === '' || line.startsWith(';;;') || line.includes('#VALUE!') || line.includes('#NUM!')) {
+                    skippedRows++;
+                    continue;
+                }
                 
                 const values = line.split(';');
-                if (values.length < Math.max(releaseeDateIndex, minHorizonIndex, maxHorizonIndex) + 1) continue;
+                if (values.length < Math.max(releaseeDateIndex, minHorizonIndex, maxHorizonIndex) + 1) {
+                    showDebug(`Skipping line ${i+1}: insufficient columns (${values.length})`);
+                    skippedRows++;
+                    continue;
+                }
 
                 const releaseDate = values[releaseeDateIndex]?.trim();
-                const minHorizon = parseFloat(values[minHorizonIndex]);
-                const maxHorizon = parseFloat(values[maxHorizonIndex]);
+                const minHorizonStr = values[minHorizonIndex]?.trim();
+                const maxHorizonStr = values[maxHorizonIndex]?.trim();
+
+                // Parse numbers more carefully
+                const minHorizon = parseFloat(minHorizonStr);
+                const maxHorizon = parseFloat(maxHorizonStr);
 
                 // Skip rows with invalid data
-                if (!releaseDate || isNaN(minHorizon) || isNaN(maxHorizon)) continue;
+                if (!releaseDate || isNaN(minHorizon) || isNaN(maxHorizon) || 
+                    minHorizon <= 0 || maxHorizon <= 0) {
+                    showDebug(`Skipping line ${i+1}: invalid data - releaseDate:"${releaseDate}", minHorizon:"${minHorizonStr}"(${minHorizon}), maxHorizon:"${maxHorizonStr}"(${maxHorizon})`);
+                    skippedRows++;
+                    continue;
+                }
 
-                // Parse the release date
+                // Parse the release date with multiple format support
                 let parsedDate;
                 try {
                     parsedDate = new Date(releaseDate);
-                    if (isNaN(parsedDate.getTime())) continue;
+                    if (isNaN(parsedDate.getTime())) {
+                        // Try parsing ISO format manually if needed
+                        const isoMatch = releaseDate.match(/(\d{4})-(\d{2})-(\d{2})/);
+                        if (isoMatch) {
+                            parsedDate = new Date(parseInt(isoMatch[1]), parseInt(isoMatch[2]) - 1, parseInt(isoMatch[3]));
+                        }
+                        if (isNaN(parsedDate.getTime())) {
+                            throw new Error('Invalid date format');
+                        }
+                    }
                 } catch (error) {
+                    showDebug(`Skipping line ${i+1}: invalid date "${releaseDate}"`);
+                    skippedRows++;
                     continue;
                 }
 
                 // Calculate optimistic and pessimistic dates
                 const optimisticDate = new Date(parsedDate);
-                optimisticDate.setFullYear(optimisticDate.getFullYear() + minHorizon);
+                optimisticDate.setFullYear(optimisticDate.getFullYear() + Math.floor(minHorizon));
                 
                 const pessimisticDate = new Date(parsedDate);
-                pessimisticDate.setFullYear(pessimisticDate.getFullYear() + maxHorizon);
+                pessimisticDate.setFullYear(pessimisticDate.getFullYear() + Math.floor(maxHorizon));
 
                 const rowData = {};
                 headers.forEach((header, index) => {
@@ -397,7 +523,10 @@
                 rowData['_pessimisticSort'] = pessimisticDate;
 
                 currentData.push(rowData);
+                processedRows++;
             }
+
+            showDebug(`Processing complete: ${processedRows} rows processed, ${skippedRows} rows skipped`);
 
             if (currentData.length === 0) {
                 throw new Error('No valid data rows found in the CSV file.');
