@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Investment Portfolio Analyzer</title>
+    <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiSW52ZXN0bWVudCBQb3J0Zm9saW8gQW5hbHl6ZXIiLCJzaG9ydF9uYW1lIjoiUG9ydGZvbGlvQW5hbHl6ZXIiLCJzdGFydF91cmwiOiIvIiwiZGlzcGxheSI6InN0YW5kYWxvbmUiLCJpY29ucyI6W3sic3JjIjoiZGF0YTppbWFnZS9zdmcreG1sO2Jhc2U2NCxQSE4yWnlCNGJXeHVjejBpYUhSMGNEb3ZMM2QzZHk1M015NXZjbWN2TWpBd01DOXpkbWNpSUhkcFpIUm9QU0k0TURJZ0lHaGxhV2RvZEQwaU9EQXlJajQ4Y0dGMGFDQmtQU0pOT0RBd0lEUXdNREEwTURBZ05EQXdRakEwTURBZ01qQWdNU0EwTVRrd05EQWdSREkxT1NBeE5pQTJRek16TmlBeE5pQTBNREFnUVRRNE5UWnNMUzQxUVRJek9FeDNMVEp1TFRrd01DOHlJSGc2TkJNelV6VkJPV3N3VTJRMFMxbDBaRGt1VkRjUE56UTJMUzQ0VlVFM01qZ3VOVFZwTFRrNE1DOXhaall1TURJMUlDQXlOUzQ1Wlc0MExUazROakZyZEdaZmtRbFpUUXVOZDBnTVNONFFUVm5WVGRPUkdwMVFTZGFMUzQ1VkZWM01pM01UYzFSRzh3VkhJeFEyaHFjaUV4T21Gc2VBNUtPUzR3SzJBM1RWZHRZVzVoTnladU5UUmlPWGRZZW10RWFESXFXVUpTVEZVelNuSkZRVTQ1UVRGMUlpOCtQQzl6ZG1jKyIsInNpemVzIjoiODJ4ODIiLCJ0eXBlIjoiaW1hZ2Uvc3ZnK3htbCJ9XSwiaWQiOiJpbnZlc3RtZW50LXBvcnRmb2xpby1hbmFseXplciJ9">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f5f5;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .upload-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .file-input-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .file-input {
+            flex: 1;
+            padding: 10px;
+            border: 2px dashed #ddd;
+            border-radius: 5px;
+            background: #fafafa;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .file-input:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .controls {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: #667eea;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        .sort-label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 10px;
+            text-align: left;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #eee;
+            vertical-align: top;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        tr:hover {
+            background-color: #e8f0fe;
+            cursor: pointer;
+        }
+
+        .optimistic-col, .pessimistic-col {
+            background-color: #fff3cd !important;
+            font-weight: 600;
+            color: #856404;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: #666;
+        }
+
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 1rem;
+            border-radius: 5px;
+            margin: 1rem 0;
+        }
+
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 1rem;
+            border-radius: 5px;
+            margin: 1rem 0;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header {
+                padding: 1rem;
+            }
+            
+            .upload-section, .controls {
+                padding: 1rem;
+            }
+            
+            .file-input-container {
+                flex-direction: column;
+            }
+            
+            table {
+                font-size: 12px;
+            }
+            
+            th, td {
+                padding: 8px 6px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Investment Portfolio Analyzer</h1>
+            <p>Upload your CSV file to analyze investment opportunities with calculated dates</p>
+        </div>
+
+        <div class="upload-section">
+            <div class="file-input-container">
+                <input type="file" id="csvFile" accept=".csv" class="file-input">
+                <button onclick="processFile()" style="padding: 10px 20px; background: #667eea; color: white; border: none; border-radius: 5px; cursor: pointer;">Process File</button>
+            </div>
+            <div id="fileStatus"></div>
+        </div>
+
+        <div class="controls" id="controls" style="display: none;">
+            <div class="toggle-container">
+                <span class="sort-label">Sort by:</span>
+                <span class="sort-label">Optimistic</span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="sortToggle" onchange="toggleSort()">
+                    <span class="slider"></span>
+                </label>
+                <span class="sort-label">Pessimistic</span>
+            </div>
+        </div>
+
+        <div id="stats" class="stats" style="display: none;"></div>
+
+        <div id="tableContainer" class="table-container" style="display: none;">
+            <div class="table-wrapper">
+                <table id="dataTable">
+                    <thead id="tableHeader"></thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="loading" class="loading" style="display: none;">
+            Processing your data... ⏳
+        </div>
+    </div>
+
+    <script>
+        let currentData = [];
+        let sortByPessimistic = false;
+
+        function showMessage(message, type = 'info') {
+            const statusDiv = document.getElementById('fileStatus');
+            statusDiv.innerHTML = `<div class="${type}">${message}</div>`;
+            setTimeout(() => {
+                statusDiv.innerHTML = '';
+            }, 5000);
+        }
+
+        function processFile() {
+            const fileInput = document.getElementById('csvFile');
+            const file = fileInput.files[0];
+
+            if (!file) {
+                showMessage('Please select a CSV file first.', 'error');
+                return;
+            }
+
+            if (!file.name.toLowerCase().endsWith('.csv')) {
+                showMessage('Please select a valid CSV file.', 'error');
+                return;
+            }
+
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('tableContainer').style.display = 'none';
+            document.getElementById('controls').style.display = 'none';
+            document.getElementById('stats').style.display = 'none';
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    parseCSV(e.target.result);
+                } catch (error) {
+                    showMessage('Error processing file: ' + error.message, 'error');
+                    document.getElementById('loading').style.display = 'none';
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function parseCSV(csvText) {
+            const lines = csvText.trim().split('\n');
+            const headers = lines[0].split(';').map(h => h.trim());
+            
+            // Find required column indices
+            const releaseeDateIndex = headers.indexOf('Release Date');
+            const minHorizonIndex = headers.indexOf('Minimum Investment Horizon');
+            const maxHorizonIndex = headers.indexOf('Maximum Investment Horizon');
+
+            if (releaseeDateIndex === -1 || minHorizonIndex === -1 || maxHorizonIndex === -1) {
+                throw new Error('Required columns not found. Please ensure your CSV has "Release Date", "Minimum Investment Horizon", and "Maximum Investment Horizon" columns.');
+            }
+
+            currentData = [];
+            
+            for (let i = 1; i < lines.length; i++) {
+                const line = lines[i].trim();
+                if (line === '' || line.startsWith(';;;')) continue; // Skip empty lines and error lines
+                
+                const values = line.split(';');
+                if (values.length < Math.max(releaseeDateIndex, minHorizonIndex, maxHorizonIndex) + 1) continue;
+
+                const releaseDate = values[releaseeDateIndex]?.trim();
+                const minHorizon = parseFloat(values[minHorizonIndex]);
+                const maxHorizon = parseFloat(values[maxHorizonIndex]);
+
+                // Skip rows with invalid data
+                if (!releaseDate || isNaN(minHorizon) || isNaN(maxHorizon)) continue;
+
+                // Parse the release date
+                let parsedDate;
+                try {
+                    parsedDate = new Date(releaseDate);
+                    if (isNaN(parsedDate.getTime())) continue;
+                } catch (error) {
+                    continue;
+                }
+
+                // Calculate optimistic and pessimistic dates
+                const optimisticDate = new Date(parsedDate);
+                optimisticDate.setFullYear(optimisticDate.getFullYear() + minHorizon);
+                
+                const pessimisticDate = new Date(parsedDate);
+                pessimisticDate.setFullYear(pessimisticDate.getFullYear() + maxHorizon);
+
+                const rowData = {};
+                headers.forEach((header, index) => {
+                    rowData[header] = values[index]?.trim() || '';
+                });
+
+                rowData['Optimistic'] = optimisticDate.toLocaleDateString();
+                rowData['Pessimistic'] = pessimisticDate.toLocaleDateString();
+                rowData['_optimisticSort'] = optimisticDate;
+                rowData['_pessimisticSort'] = pessimisticDate;
+
+                currentData.push(rowData);
+            }
+
+            if (currentData.length === 0) {
+                throw new Error('No valid data rows found in the CSV file.');
+            }
+
+            showMessage(`Successfully processed ${currentData.length} investment opportunities.`, 'success');
+            renderTable();
+            showStats();
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('controls').style.display = 'block';
+            document.getElementById('stats').style.display = 'grid';
+            document.getElementById('tableContainer').style.display = 'block';
+        }
+
+        function showStats() {
+            const statsContainer = document.getElementById('stats');
+            const totalInvestments = currentData.length;
+            
+            // Calculate average horizons
+            const avgMinHorizon = currentData.reduce((sum, row) => sum + parseFloat(row['Minimum Investment Horizon'] || 0), 0) / totalInvestments;
+            const avgMaxHorizon = currentData.reduce((sum, row) => sum + parseFloat(row['Maximum Investment Horizon'] || 0), 0) / totalInvestments;
+            
+            // Find earliest and latest optimistic dates
+            const optimisticDates = currentData.map(row => row._optimisticSort).sort((a, b) => a - b);
+            const earliestOptimistic = optimisticDates[0];
+            const latestOptimistic = optimisticDates[optimisticDates.length - 1];
+
+            statsContainer.innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-number">${totalInvestments}</div>
+                    <div class="stat-label">Total Investments</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${avgMinHorizon.toFixed(1)}</div>
+                    <div class="stat-label">Avg Min Horizon (Years)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${avgMaxHorizon.toFixed(1)}</div>
+                    <div class="stat-label">Avg Max Horizon (Years)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${earliestOptimistic.toLocaleDateString()}</div>
+                    <div class="stat-label">Earliest Optimistic Date</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${latestOptimistic.toLocaleDateString()}</div>
+                    <div class="stat-label">Latest Optimistic Date</div>
+                </div>
+            `;
+        }
+
+        function toggleSort() {
+            sortByPessimistic = document.getElementById('sortToggle').checked;
+            renderTable();
+        }
+
+        function renderTable() {
+            if (currentData.length === 0) return;
+
+            // Sort data
+            const sortedData = [...currentData].sort((a, b) => {
+                if (sortByPessimistic) {
+                    return a._pessimisticSort - b._pessimisticSort;
+                } else {
+                    return a._optimisticSort - b._optimisticSort;
+                }
+            });
+
+            // Get original headers (excluding internal sorting fields)
+            const originalHeaders = Object.keys(currentData[0]).filter(key => !key.startsWith('_'));
+            const headers = originalHeaders.filter(h => !['Optimistic', 'Pessimistic'].includes(h));
+            
+            // Add our calculated columns
+            headers.push('Optimistic', 'Pessimistic');
+
+            // Render table header
+            const headerRow = document.getElementById('tableHeader');
+            headerRow.innerHTML = '<tr>' + headers.map(header => `<th>${header}</th>`).join('') + '</tr>';
+
+            // Render table body
+            const tableBody = document.getElementById('tableBody');
+            tableBody.innerHTML = sortedData.map(row => {
+                return '<tr>' + headers.map(header => {
+                    const cellClass = (header === 'Optimistic' || header === 'Pessimistic') ? 'optimistic-col' : '';
+                    const value = row[header] || '';
+                    return `<td class="${cellClass}">${value}</td>`;
+                }).join('') + '</tr>';
+            }).join('');
+        }
+
+        // Register service worker for PWA functionality
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+                navigator.serviceWorker.register('data:application/javascript;base64,c2VsZi5hZGRFdmVudExpc3RlbmVyKCdpbnN0YWxsJywgZnVuY3Rpb24oZXZlbnQpIHsgZXZlbnQud2FpdFVudGlsKGNhY2hlcy5vcGVuKCd2MScpLnRoZW4oZnVuY3Rpb24oY2FjaGUpIHsgcmV0dXJuIGNhY2hlLmFkZEFsbChbJy8nXSk7IH0pKTsgfSk7IHNlbGYuYWRkRXZlbnRMaXN0ZW5lcignZmV0Y2gnLCBmdW5jdGlvbihldmVudCkgeyBldmVudC5yZXNwb25kV2l0aChjYWNoZXMubWF0Y2goZXZlbnQucmVxdWVzdCkudGhlbihmdW5jdGlvbihyZXNwb25zZSkgeyByZXR1cm4gcmVzcG9uc2UgfHwgZmV0Y2goZXZlbnQucmVxdWVzdCk7IH0pKTsgfSk7')
+                .then(function(registration) {
+                    console.log('ServiceWorker registration successful');
+                }).catch(function(err) {
+                    console.log('ServiceWorker registration failed');
+                });
+            });
+        }
+    </script>
+</body>
+</html>
